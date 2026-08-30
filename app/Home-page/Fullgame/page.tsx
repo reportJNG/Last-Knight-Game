@@ -1,3 +1,4 @@
+import { Player } from "@/app/Types/Player";
 import Main from "../../Components/Game/Mainhandler";
 export default function Page() {
   interface Mainhandlerprops {
@@ -10,7 +11,7 @@ export default function Page() {
     setSound: React.Dispatch<React.SetStateAction<boolean>>;
     leave: () => void;
     //fight stats boss and player
-    P: Player; //bug
+    P: Player;
     //controll the xp leveling up each level u increase the level max is 10 same value will goes for the stats
     xp: number;
     //indicator of fight is ended with 0 or 1  0===win || 1===lose

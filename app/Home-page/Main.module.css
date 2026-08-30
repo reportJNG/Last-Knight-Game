@@ -1,8 +1,9 @@
-@import url('https://cdn-uicons.flaticon.com/3.0.0/uicons-bold-straight/css/uicons-bold-straight.css');
-@import url('https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css');
-@import url('https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-straight/css/uicons-solid-straight.css');
-@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;700;900&display=swap');
-html, body {
+@import url("https://cdn-uicons.flaticon.com/3.0.0/uicons-bold-straight/css/uicons-bold-straight.css");
+@import url("https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css");
+@import url("https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-straight/css/uicons-solid-straight.css");
+@import url("https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;700;900&display=swap");
+html,
+body {
   overflow: hidden;
   height: 100%;
 }
@@ -10,7 +11,7 @@ html, body {
 .mainWrapper {
   position: relative;
   min-height: 100vh;
-  
+
   overflow-y: hidden;
   width: 100%;
 }
@@ -18,7 +19,7 @@ html, body {
 /* PixelSnow as the full background */
 .snowBackground {
   position: fixed;
-    overflow: hidden;
+  overflow: hidden;
 
   top: 0;
   left: 0;
@@ -43,7 +44,7 @@ html, body {
   display: flex;
   flex-direction: column;
   position: relative;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: "Segoe UI", system-ui, sans-serif;
 }
 
 /* Remove all backgrounds from containers */
@@ -54,7 +55,7 @@ html, body {
   justify-content: center;
   padding: 2rem 1rem 1rem;
   position: relative;
-  
+
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
@@ -73,7 +74,7 @@ html, body {
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
-  
+
   cursor: pointer;
   transition: all 0.2s ease;
   color: white;
@@ -98,14 +99,16 @@ html, body {
   letter-spacing: 0.2em;
   margin: 0;
   color: transparent;
-  background: linear-gradient(180deg, 
+  background: linear-gradient(
+    180deg,
     rgba(255, 255, 255, 0.9) 0%,
     rgba(210, 180, 140, 0.8) 20%,
     rgba(139, 0, 0, 0.7) 50%,
-    rgba(40, 0, 0, 0.9) 100%);
+    rgba(40, 0, 0, 0.9) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
-  text-shadow: 
+  text-shadow:
     0 0 1px rgba(0, 0, 0, 0.3),
     0 1px 0px rgba(139, 0, 0, 0.4),
     0 2px 1px rgba(0, 0, 0, 0.8),
@@ -113,7 +116,7 @@ html, body {
     0 5px 5px rgba(0, 0, 0, 0.3),
     0 10px 10px rgba(139, 0, 0, 0.2);
   position: relative;
-  font-family: 'MedievalSharp', 'Cinzel', serif;
+  font-family: "MedievalSharp", "Cinzel", serif;
   text-transform: uppercase;
   filter: drop-shadow(0 0 8px rgba(139, 0, 0, 0.3));
 }
@@ -126,10 +129,12 @@ html, body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, 
+  background: linear-gradient(
+    180deg,
     transparent 0%,
     rgba(0, 0, 0, 0.2) 50%,
-    transparent 100%);
+    transparent 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -140,7 +145,7 @@ html, body {
 /* Hover effect - flickering flame */
 .gamename:hover {
   animation: flameFlicker 0.3s ease-in-out infinite alternate;
-  text-shadow: 
+  text-shadow:
     0 0 3px rgba(255, 100, 0, 0.5),
     0 0 10px rgba(139, 0, 0, 0.4),
     0 1px 0px rgba(139, 0, 0, 0.5),
@@ -150,17 +155,20 @@ html, body {
     0 12px 12px rgba(139, 0, 0, 0.3);
 }
 
-
 .gamename {
-  background-image: 
-    linear-gradient(180deg, 
+  background-image:
+    linear-gradient(
+      180deg,
       rgba(255, 255, 255, 0.9) 0%,
       rgba(210, 180, 140, 0.8) 20%,
       rgba(139, 0, 0, 0.7) 50%,
-      rgba(40, 0, 0, 0.9) 100%),
-    radial-gradient(circle at 30% 50%, 
-      rgba(255, 255, 255, 0.1) 0%, 
-      rgba(255, 255, 255, 0) 100%);
+      rgba(40, 0, 0, 0.9) 100%
+    ),
+    radial-gradient(
+      circle at 30% 50%,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -169,15 +177,18 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  overflow-y: hidden;
-  gap: 1rem;
-  padding: 3rem 1rem;
-  
-  max-width: 600px;
-  max-height: 520px;
+  overflow: hidden;
+  gap: clamp(0.6rem, 2vh, 1rem);
+
   width: 100%;
+  max-width: 600px;
+  max-height: min(520px, 75vh);
+
+  padding: clamp(1rem, 4vh, 3rem) 1rem;
+
   margin: 0 auto;
   flex: 1;
+  box-sizing: border-box;
 }
 
 .bigbuttonevents {
@@ -202,14 +213,19 @@ html, body {
 }
 
 .bigbuttonevents::before {
-  content: '';
+  content: "";
   position: absolute;
-  
+
   left: 0;
   top: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
   transform: translateX(-100%);
 }
 
@@ -222,7 +238,6 @@ html, body {
 
 .bigbuttonevents:hover::before {
   animation: shimmer 1.5s infinite;
-  
 }
 
 .bigbuttonevents:active {
@@ -242,7 +257,7 @@ html, body {
 .modalOverlay {
   position: fixed;
   top: 0;
-  
+
   left: 0;
   width: 100%;
   height: 100%;
@@ -266,12 +281,12 @@ html, body {
   .gamename {
     font-size: 2.2rem;
   }
-  
+
   .bigbuttonevents {
     font-size: 1.2rem;
     padding: 1.2rem;
   }
-  
+
   .bigbuttonevents i {
     font-size: 1.5rem;
   }
@@ -281,22 +296,22 @@ html, body {
   .upper {
     padding: 1.5rem 1rem 1rem;
   }
-  
+
   .gamename {
     font-size: 1.8rem;
   }
-  
+
   .soundbtn {
     left: 1rem;
     width: 2.5rem;
     height: 2.5rem;
     font-size: 1rem;
   }
-  
+
   .main {
     padding: 2rem 1rem;
   }
-  
+
   .bigbuttonevents {
     font-size: 1.1rem;
     padding: 1rem;
