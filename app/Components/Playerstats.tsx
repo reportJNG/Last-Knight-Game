@@ -4,14 +4,17 @@ import { Player } from "../Types/Player";
 interface Playerstatsprops {
   Player: Player;
   picture: string;
+  maxHealth: number;
 }
-export default function Playerstats({ Player, picture }: Playerstatsprops) {
+export default function Playerstats({ Player, picture, maxHealth }: Playerstatsprops) {
   return (
     <div className={styles.container}>
       <div className={styles.imagehandler}>
         <Image
           alt="Player Image"
           src={picture}
+          width={120}
+          height={120}
           className={styles.img}
           loading="lazy"
         />
@@ -58,7 +61,7 @@ export default function Playerstats({ Player, picture }: Playerstatsprops) {
             <div className={styles.statBar}>
               <div
                 className={styles.statFill}
-                style={{ width: `${(Player.stats.health / 100) * 100}%` }}
+                style={{ width: `${(Player.stats.health / maxHealth) * 100}%` }}
               ></div>
             </div>
             <span className={styles.statValue}>{Player.stats.health}</span>

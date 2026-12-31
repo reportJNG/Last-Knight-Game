@@ -6,9 +6,10 @@ interface Backpackprops {
   setQuant: React.Dispatch<React.SetStateAction<number>>;
   quant: number;
   heal: () => void;
+  full: boolean;
 }
 
-export default function Backpack({ quant, setQuant, heal }: Backpackprops) {
+export default function Backpack({ quant, setQuant, heal, full }: Backpackprops) {
   const [toggling, setToggling] = useState<boolean>(false);
   
   const toggle = () => {
@@ -16,7 +17,7 @@ export default function Backpack({ quant, setQuant, heal }: Backpackprops) {
   }
   
   const used = () => {
-    if (quant <= 0) return;
+    if (quant <= 0 || full) return; // keep the potion at full health
     setQuant(prev => prev - 1);
     heal();
   }
@@ -59,7 +60,7 @@ export default function Backpack({ quant, setQuant, heal }: Backpackprops) {
               <button 
                 className={styles.btnclick}
                 onClick={used}
-                disabled={quant <= 0}
+                disabled={quant <= 0 || full}
               >
                 {quant > 0 ? 'Use Potion' : 'No Potions Left'}
               </button>

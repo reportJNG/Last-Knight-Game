@@ -2,7 +2,7 @@ import { BOSSES } from "@/app/Types/Boss";
 import styles from "./Mainhandler.module.css";
 import Title from "../Title";
 import Pause from "../Pause";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import Playerstats from "../Playerstats";
 import Actions from "../Actions";
 import { Player } from "@/app/Types/Player";
@@ -53,344 +53,96 @@ export default function Mainhandler({
 
   const [Player, setPlayer] = useState<Player>(updatedplayerxp);
   const [Boss, setBoss] = useState<Player>(BOSSES[level]);
+  const [turn, setTurn] = useState<boolean>(true); //always player hit first
+  const [consoletxt, setConsoletxt] = useState<string>("");
 
-  //title variables
-  const [fightindicator, setFightinficator] = useState<boolean>(false);
-  const [testwinner, setTesetwinner] = useState<string>("");
+  // the fight result comes straight from the health values
+  const result =
+    Boss.stats.health === 0 ? "win" : Player.stats.health === 0 ? "lose" : "";
 
   //actions logic + variables
   const combatText = {
-    turn: {
-      Player: "Your turn.",
-      Boss: "The enemy moves.",
-    },
     player: {
       attack: "You strike.",
       dodge: "You evade the attack.",
       parry: "Perfect deflection.",
-      dogefails: "You falter. The boss's strike lands.",
+      dodgefails: "You falter. The boss's strike lands.",
       parryfails: "Your timing fails. You are struck.",
     },
     enemy: {
       attack: "The enemy strikes.",
       dodge: "The enemy evades.",
       parry: "Your attack is deflected.",
-      dogefails: "The boss falters. Your strike connects.",
+      dodgefails: "The boss falters. Your strike connects.",
       parryfails: "The boss fails to parry. Your attack hits.",
     },
   };
 
-  //adddint usestate = random eatime it lunch easy
-  const geusschance = (geuss: number) => {
-    return (Math.random() * 11) / geuss;
+  const lucky = (odds: number) => Math.random() < odds;
+
+  // positive amount heals, negative amount damages, always between 0 and max
+  const changeHealth = (target: "player" | "boss", amount: number) => {
+    const set = target === "player" ? setPlayer : setBoss;
+    const max = target === "player" ? P.stats.health : BOSSES[level].stats.health;
+    set((prev) => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        health: Math.max(0, Math.min(max, prev.stats.health + amount)),
+      },
+    }));
   };
-  const updatedconsoletexting = (
-    tester: boolean,
-    action: 1 | 2 | 3 | 4 | 5,
-  ) => {
-    //here is the updatedconsoletexting()
-    let tt = "";
-    if (tester) {
-      consoleupdater(combatText.turn.Player);
-      switch (action) {
-        case 1:
-          tt = combatText.player.parry;
-          break;
-        case 2:
-          tt = combatText.player.dodge;
-          break;
-        case 3:
-          tt = combatText.player.parry;
-          break;
-        case 4:
-          tt = combatText.player.dogefails;
-          break;
-        case 5:
-          tt = combatText.player.parryfails;
-      }
+
+  // one move by whoever holds the turn
+  const act = (action: "attack" | "dodge" | "parry") => {
+    const self = turn ? "player" : "boss";
+    const other = turn ? "boss" : "player";
+    const attack = turn ? Player.stats.attack : Boss.stats.attack;
+    const text = turn ? combatText.player : combatText.enemy;
+
+    if (action === "attack") {
+      changeHealth(other, -attack);
+      setConsoletxt(text.attack);
+    } else if (action === "dodge") {
+      //60% : +30 hp, otherwise -10 hp
+      const success = lucky(0.6);
+      changeHealth(self, success ? 30 : -10);
+      setConsoletxt(success ? text.dodge : text.dodgefails);
     } else {
-      consoleupdater(combatText.turn.Boss);
-      switch (action) {
-        case 1:
-          tt = combatText.enemy.parry;
-          break;
-        case 2:
-          tt = combatText.enemy.dodge;
-          break;
-        case 3:
-          tt = combatText.enemy.parry;
-          break;
-        case 4:
-          tt = combatText.player.dogefails;
-          break;
-        case 5:
-          tt = combatText.player.parryfails;
-      }
+      //50% : hit for attack+20, otherwise -40 hp
+      const success = lucky(0.5);
+      if (success) changeHealth(other, -(attack + 20));
+      else changeHealth(self, -40);
+      setConsoletxt(success ? text.parry : text.parryfails);
     }
-    const time = setTimeout(() => {
-      consoleupdater(tt);
-    }, 1500);
+  };
+
+  // the boss answers a moment after the player moves
+  const bossMove = useEffectEvent(() => {
+    const moves = ["attack", "dodge", "parry"] as const;
+    act(moves[Math.floor(Math.random() * moves.length)]);
+    setTurn(true);
+  });
+  useEffect(() => {
+    if (turn || result) return;
+    const time = setTimeout(() => bossMove(), 1800);
     return () => clearTimeout(time);
-  };
+  }, [turn, result]);
 
-  const [turn, setTurn] = useState<boolean>(true); //always player hit first
-
-  //evrey actions might prevent a win or lose
-  const gamestatehandler = (text: string, state: string, end: boolean) => {
-    setTesetwinner(state);
-    setFightinficator(end);
-    consoleupdater(text);
-    const time = setTimeout(() => {
-      if (end === true) {
-        if (state === "win") {
-          setCombatStat(0);
-          stepshandler();
-        } else {
-          setCombatStat(1);
-          stepshandler();
-        }
-      }
-      consoleupdater("");
-    }, 8000);
-    return () => clearTimeout(time); //here means fight is ended  so will only update the combat stat so we know that the fight is ended
-  };
-
-  const attack = () => {
-    //here i need handle health not go under 0 + if he test if he is 0 then boss died and same for player
-    if (turn) {
-      setBoss((prev) => {
-        const newHealth = Math.max(0, prev.stats.health - Player.stats.attack);
-
-        if (newHealth === 0) {
-          //here player might win
-          gamestatehandler(`${P.name} Win`, "win", true);
-        } else {
-          updatedconsoletexting(turn, 1);
-        }
-        return {
-          ...prev,
-          stats: {
-            ...prev.stats,
-            health: newHealth,
-          },
-        };
-      });
-    } else {
-      setPlayer((prev) => {
-        const newHealth = Math.max(0, prev.stats.health - Boss.stats.attack);
-
-        if (newHealth === 0) {
-          //here boss might win
-          gamestatehandler(`${P.name} Died`, "lose", true);
-        } else {
-          updatedconsoletexting(turn, 1);
-        }
-        return {
-          ...prev,
-          stats: {
-            ...prev.stats,
-            health: newHealth,
-          },
-        };
-      });
-    }
-  };
-
-  const doge = () => {
-    //doge logic is 60% ={if(yes){+30hp}if(no){-10 hp}} /// here we test health not go upper then max health and not below 0
-    const chance = geusschance(0.6);
-    if (turn) {
-      if (chance) {
-        //success doge player
-        updatedconsoletexting(turn, 2);
-        setPlayer((prev) => {
-          const newHealth = Math.min(P.stats.health, prev.stats.health + 30);
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //failed doge player
-
-        setPlayer((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 10);
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 4);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    } else {
-      if (chance) {
-        //seccess doge boss
-        updatedconsoletexting(turn, 2);
-        setBoss((prev) => {
-          const newHealth = Math.min(
-            BOSSES[level].stats.health,
-            prev.stats.health + 30,
-          );
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //failed doge boss
-
-        setBoss((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 10);
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          } else {
-            updatedconsoletexting(turn, 4);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    }
-  };
-
-  const parry = () => {
-    //parry logic :{chance 50% always if (yes){attack+=20} else{health-=40}} //here only try to test if health doesnt go below 0
-    const chance = geusschance(0.5);
-    if (turn) {
-      //here start the chance calc
-      if (chance) {
-        //parry worked then here player hit strike+20
-        setBoss((prev) => {
-          const newHealth = Math.max(
-            0,
-            prev.stats.health - (Player.stats.attack + 20),
-          );
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          }
-          updatedconsoletexting(turn, 3);
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //parry failed then boss hit player 40
-        setPlayer((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 40);
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 5);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    } else {
-      if (chance) {
-        //boss was able to parry attack +20
-
-        setPlayer((prev) => {
-          const newHealth = Math.max(
-            0,
-            prev.stats.health - (Boss.stats.attack + 20),
-          );
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 3);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //boss failed to parry -40 health
-
-        setBoss((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 40);
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          } else {
-            updatedconsoletexting(turn, 5);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    }
-  };
+  // leave the result on screen, then move to the ending
+  const finish = useEffectEvent(() => {
+    setCombatStat(result === "win" ? 0 : 1);
+    stepshandler();
+  });
+  useEffect(() => {
+    if (!result) return;
+    const time = setTimeout(() => finish(), 4000);
+    return () => clearTimeout(time);
+  }, [result]);
 
   //backpacklogic + variables
   const [quant, setQuant] = useState<number>(2); //each fight will have 2 potion to heal each potion add 50 health bonus
-  const heal = () => {
-    if (Player.stats.health === P.stats.health) return;
-    else {
-      setPlayer((prev) => ({
-        ...prev,
-        stats: {
-          ...prev.stats,
-          health: Math.min(P.stats.health, prev.stats.health + 50),
-        },
-      }));
-    }
-  };
-  //console text logic +vairables;
-  const [consoletxt, setConsoletxt] = useState<string>("");
-  const consoleupdater = (text: string) => {
-    const time = setTimeout(() => {
-      setConsoletxt(text);
-    }, 3000);
-    return () => clearTimeout(time);
-  };
+  const heal = () => changeHealth("player", 50);
 
   return (
     <div className={styles.container}>
@@ -398,8 +150,8 @@ export default function Mainhandler({
         <div className={styles.midscreentop}>
           <Title
             text={Boss.name}
-            winornot={testwinner}
-            endedfight={fightindicator}
+            winornot={result}
+            endedfight={result !== ""}
           />
         </div>
         <div className={styles.righttopscrenn}>
@@ -415,25 +167,38 @@ export default function Mainhandler({
 
       <div className={styles.body}>
         <div className={styles.leftsectionplayer}>
-          <Playerstats Player={Player} picture="/avatar-player.jpg" />
+          <Playerstats
+            Player={Player}
+            maxHealth={P.stats.health}
+            picture="/avatar-player.jpg"
+          />
         </div>
         <div className={styles.btweensections}>
           <Actions
-            turn={turn}
+            turn={turn && !result}
             setTurn={setTurn}
-            Attack={attack}
-            Parry={parry}
-            Dodge={doge}
+            Attack={() => act("attack")}
+            Parry={() => act("parry")}
+            Dodge={() => act("dodge")}
           />
         </div>
         <div className={styles.rightsectionboss}>
-          <Playerstats Player={Boss} picture={Bossurls[level]} />
+          <Playerstats
+            Player={Boss}
+            maxHealth={BOSSES[level].stats.health}
+            picture={Bossurls[level]}
+          />
         </div>
       </div>
 
       <div className={styles.about}>
         <div className={styles.leftdown}>
-          <Backpack setQuant={setQuant} quant={quant} heal={heal} />
+          <Backpack
+            setQuant={setQuant}
+            quant={quant}
+            heal={heal}
+            full={Player.stats.health >= P.stats.health}
+          />
         </div>
         <div className={styles.rightdown}>
           <Console text={consoletxt} />
