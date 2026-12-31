@@ -25,3 +25,11 @@
   justify-content: space-between;
   gap: 16px;
 }
+
+/* player card, actions, boss card side by side on laptop screens and up */
+@media (min-width: 1100px) {
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
