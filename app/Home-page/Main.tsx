@@ -41,7 +41,7 @@ export default function Main() {
   const [sence1, setSence1] = useState<boolean>(false);
   const savedhandler = () => {
     setSetting(false);
-    audioRefC.current?.play();
+    audioRefC.current?.play().catch(() => {});
     setGoodtxt(true);
     const time = setTimeout(() => {
       setGoodtxt(false);
@@ -54,14 +54,15 @@ export default function Main() {
     }
   }, []);
 
+  // the music follows the switch, wherever it was flipped
+  useEffect(() => {
+    const music = audioRef.current;
+    if (!music) return;
+    if (Sound) music.play().catch(() => {});
+    else music.pause();
+  }, [Sound]);
+
   const toggleaudio = () => {
-    if (audioRef.current) {
-      if (Sound) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-    }
     setSound((prev) => !prev);
   };
 
@@ -72,26 +73,23 @@ export default function Main() {
   }, [volume]);
 
   const started = () => {
-    audioRefC.current?.play();
+    audioRefC.current?.play().catch(() => {});
     setSound(true);
     setPlaying(true);
-    if (!Sound) {
-      audioRef.current?.play();
-    }
     const time = setTimeout(() => {
       setGettingname(true);
       setPlaying(false);
-    }, 5000);
+    }, 1600);
 
     return () => clearTimeout(time);
   };
   const abondencreating = () => {
-    audioRefC.current?.play();
+    audioRefC.current?.play().catch(() => {});
     setGettingname(false);
     setPlaying(true);
     const time = setTimeout(() => {
       setPlaying(false);
-    }, 5000);
+    }, 1600);
     return () => clearTimeout(time);
   };
   const createdcharchter = () => {
@@ -100,7 +98,7 @@ export default function Main() {
     const time = setTimeout(() => {
       setPlaying(false);
       setSence1(true);
-    }, 5000);
+    }, 1600);
     return () => clearTimeout(time);
   };
   const endedtext = () => {
@@ -110,7 +108,7 @@ export default function Main() {
     const time = setTimeout(() => {
       setPlaying(false);
       setIngame(true);
-    }, 5000);
+    }, 1600);
     return () => clearTimeout(time);
   };
   //new logic level 0 start here all work before work well done ;
@@ -122,14 +120,14 @@ export default function Main() {
       {/* PixelSnow as the ONLY background */}
       <div className={styles.snowBackground}>
         <PixelSnow
-          color="#ffffff"
+          color="#d4af37"
           flakeSize={0.01}
           minFlakeSize={1.25}
           pixelResolution={200}
           speed={1.25}
           density={0.3}
           direction={125}
-          brightness={1}
+          brightness={0.45}
         />
       </div>
 
@@ -158,7 +156,7 @@ export default function Main() {
                 className={styles.bigbuttonevents}
                 onClick={() => {
                   setHowtoplay(true);
-                  audioRefC.current?.play();
+                  audioRefC.current?.play().catch(() => {});
                 }}
               >
                 <i className="fi fi-bs-book-alt"></i> How To Play
@@ -167,7 +165,7 @@ export default function Main() {
                 className={styles.bigbuttonevents}
                 onClick={() => {
                   setSetting(true);
-                  audioRefC.current?.play();
+                  audioRefC.current?.play().catch(() => {});
                 }}
               >
                 <i className="fi fi-bs-gears"></i> Settings
@@ -175,7 +173,7 @@ export default function Main() {
               <button
                 className={styles.bigbuttonevents}
                 onClick={() => {
-                  audioRefC.current?.play();
+                  audioRefC.current?.play().catch(() => {});
                   window.open("https://remalihamza.vercel.app/", "_blank");
                 }}
               >
@@ -185,7 +183,7 @@ export default function Main() {
                 className={styles.bigbuttonevents}
                 onClick={() => {
                   setQuit(true);
-                  audioRefC.current?.play();
+                  audioRefC.current?.play().catch(() => {});
                 }}
               >
                 <i className="fi fi-sr-entrance"></i>Exit Realm
@@ -197,7 +195,7 @@ export default function Main() {
                 <Howtoplay
                   close={() => {
                     setHowtoplay(false);
-                    audioRefC.current?.play();
+                    audioRefC.current?.play().catch(() => {});
                   }}
                 />
               </div>
@@ -208,7 +206,7 @@ export default function Main() {
                 <Settings
                   close={() => {
                     setSetting(false);
-                    audioRefC.current?.play();
+                    audioRefC.current?.play().catch(() => {});
                   }}
                   saved={savedhandler}
                   volume={volume}
@@ -222,10 +220,10 @@ export default function Main() {
                 <Quit
                   no={() => {
                     setQuit(false);
-                    audioRefC.current?.play();
+                    audioRefC.current?.play().catch(() => {});
                   }}
                   yes={() => {
-                    audioRefC.current?.play();
+                    audioRefC.current?.play().catch(() => {});
                     window.open("https://remalihamza.vercel.app/", "_self");
                   }}
                 />
@@ -249,14 +247,14 @@ export default function Main() {
           setPlayer={setPlayer}
           Quit={abondencreating}
           Created={createdcharchter}
-          clicked={() => audioRefC.current?.play()}
+          clicked={() => audioRefC.current?.play().catch(() => {})}
         />
       )}
       {sence1 && (
         <Textloader
           text={text1}
           endedtext={endedtext}
-          clicked={() => audioRefC.current?.play()}
+          clicked={() => audioRefC.current?.play().catch(() => {})}
         />
       )}
       {/**here the is the story line of the charchter  */}
@@ -276,7 +274,7 @@ export default function Main() {
         />
       )}
 
-      <audio autoPlay ref={audioRef} src="/Mainmenu.mp3" loop hidden />
+      <audio ref={audioRef} src="/Mainmenu.mp3" loop hidden />
       <audio ref={audioRefC} src="/Click.mp3" hidden />
     </div>
   );

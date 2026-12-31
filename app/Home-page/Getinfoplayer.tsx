@@ -401,11 +401,11 @@ export default function GetName({
                       }}
                     >
                       <div className={styles.itemIcon}>
-                        {val === "Weapon"}
-                        {val === "Book"}
-                        {val === "Key"}
-                        {val === "Health"}
-                        {val === "Speed Attack"}
+                        {val === "Weapon" && "🗡️"}
+                        {val === "Book" && "📖"}
+                        {val === "Key" && "🗝️"}
+                        {val === "Health" && "❤️"}
+                        {val === "Speed Attack" && "⚡"}
                       </div>
                       <h4 className={styles.itemName}>{val}</h4>
                       <div className={styles.itemRarity}>
@@ -463,12 +463,6 @@ export default function GetName({
                       <div className={styles.summaryField}>
                         <span className={styles.fieldLabel}>CLASS</span>
                         <div className={styles.fieldValue}>
-                          <span className={styles.fieldIcon}>
-                            {selectedClass === "Knight"}
-                            {selectedClass === "Sorcerer"}
-                            {selectedClass === "Handed"}
-                            {selectedClass === "Thief"}
-                          </span>
                           {selectedClass}
                         </div>
                       </div>
@@ -479,13 +473,6 @@ export default function GetName({
                       <div className={styles.summaryField}>
                         <span className={styles.fieldLabel}>STARTING GIFT</span>
                         <div className={styles.fieldValue}>
-                          <span className={styles.fieldIcon}>
-                            {selectedItem === "Weapon"}
-                            {selectedItem === "Book"}
-                            {selectedItem === "Key"}
-                            {selectedItem === "Health"}
-                            {selectedItem === "Speed Attack"}
-                          </span>
                           {selectedItem}
                         </div>
                       </div>
@@ -544,7 +531,7 @@ export default function GetName({
                             <div
                               className={styles.statFill}
                               style={{
-                                width: `${(currentStats.health / 100) * 100}%`,
+                                width: `${(currentStats.health / 200) * 100}%`,
                               }}
                             ></div>
                           </div>
@@ -574,12 +561,6 @@ export default function GetName({
             )}
           </div>
         </div>
-
-        {/* Exit Button */}
-        <button className={styles.exitButton} onClick={Quit}>
-          <span className={styles.exitIcon}>✕</span>
-          <span className={styles.exitText}>ABANDON</span>
-        </button>
       </div>
 
       {/* Ambient Elements */}
