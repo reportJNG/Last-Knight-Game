@@ -125,21 +125,16 @@ export default function GetName({
     setTimeout(() => {
       Created();
     }, 500);
-  }, [name, selectedClass, gender, selectedItem, setPlayer, Created]);
+  }, [name, selectedClass, gender, selectedItem, setPlayer, Created, clicked]);
 
-  // Auto-advance on valid input
-  useEffect(() => {
-    if (currentStep === 1 && name.length >= 3) {
-      const timer = setTimeout(() => {
-        // Small visual feedback before auto-advance
-        const input = document.querySelector(`.${styles.nameInput}`);
-        if (input) {
-          input.classList.add(styles.nameInput);
-        }
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [name, currentStep]);
+  // picked once, so the embers do not jump on every keystroke
+  const [embers] = useState(() =>
+    Array.from({ length: 20 }, () => ({
+      left: `${Math.random() * 100}%`,
+      animationDelay: `${Math.random() * 5}s`,
+      opacity: Math.random() * 0.5 + 0.2,
+    })),
+  );
 
   // Get current stats for preview
   const getCurrentStats = () => {
@@ -406,11 +401,11 @@ export default function GetName({
                       }}
                     >
                       <div className={styles.itemIcon}>
-                        {val === "Weapon"}
-                        {val === "Book"}
-                        {val === "Key"}
-                        {val === "Health"}
-                        {val === "Speed Attack"}
+                        {val === "Weapon" && "🗡️"}
+                        {val === "Book" && "📖"}
+                        {val === "Key" && "🗝️"}
+                        {val === "Health" && "❤️"}
+                        {val === "Speed Attack" && "⚡"}
                       </div>
                       <h4 className={styles.itemName}>{val}</h4>
                       <div className={styles.itemRarity}>
@@ -468,12 +463,6 @@ export default function GetName({
                       <div className={styles.summaryField}>
                         <span className={styles.fieldLabel}>CLASS</span>
                         <div className={styles.fieldValue}>
-                          <span className={styles.fieldIcon}>
-                            {selectedClass === "Knight"}
-                            {selectedClass === "Sorcerer"}
-                            {selectedClass === "Handed"}
-                            {selectedClass === "Thief"}
-                          </span>
                           {selectedClass}
                         </div>
                       </div>
@@ -484,13 +473,6 @@ export default function GetName({
                       <div className={styles.summaryField}>
                         <span className={styles.fieldLabel}>STARTING GIFT</span>
                         <div className={styles.fieldValue}>
-                          <span className={styles.fieldIcon}>
-                            {selectedItem === "Weapon"}
-                            {selectedItem === "Book"}
-                            {selectedItem === "Key"}
-                            {selectedItem === "Health"}
-                            {selectedItem === "Speed Attack"}
-                          </span>
                           {selectedItem}
                         </div>
                       </div>
@@ -549,7 +531,7 @@ export default function GetName({
                             <div
                               className={styles.statFill}
                               style={{
-                                width: `${(currentStats.health / 100) * 100}%`,
+                                width: `${(currentStats.health / 200) * 100}%`,
                               }}
                             ></div>
                           </div>
@@ -579,12 +561,6 @@ export default function GetName({
             )}
           </div>
         </div>
-
-        {/* Exit Button */}
-        <button className={styles.exitButton} onClick={Quit}>
-          <span className={styles.exitIcon}>✕</span>
-          <span className={styles.exitText}>ABANDON</span>
-        </button>
       </div>
 
       {/* Ambient Elements */}
@@ -592,16 +568,8 @@ export default function GetName({
 
       {/* Add floating embers effect */}
       <div className={styles.floatingEmbers}>
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className={styles.ember}
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              opacity: Math.random() * 0.5 + 0.2,
-            }}
-          ></div>
+        {embers.map((style, i) => (
+          <div key={i} className={styles.ember} style={style}></div>
         ))}
       </div>
     </div>

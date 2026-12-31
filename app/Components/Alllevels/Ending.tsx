@@ -1,54 +1,49 @@
-import styles from './Ending.module.css'
-import { useRouter } from 'next/navigation';
-interface Endingprops{
-        level:number;
-        bossname:string;
-        beginnew:()=>void;
-        combatstat:number;
-    }
-export default function Ending({level,bossname,beginnew,combatstat}:Endingprops){
-    const goodTexts: string[] = [
-    "You fought well. The boss never stood a chance.",
-    "Victory is yours. That was a clean kill.",
-    "Well done! You defeated the boss with pure skill.",
-    "Impressive fight. The boss has fallen.",
-    "Nice one! You crushed the boss like a legend."];
+import styles from "./Ending.module.css";
+import { BOSSES } from "@/app/Types/Boss";
 
-    const badTexts: string[] = [
-    "You fought bravely, but the boss was stronger.",
-    "Defeat… the boss proved too powerful this time.",
-    "So close! The boss barely survived and finished you.",
-    "You were not ready. The boss shows no mercy.",
-    "The boss wins. Train harder and try again."
-    ];
-    const Handler = () =>{
-    setTimeout(() => {
-        beginnew(); //start new journey fight
-    }, 4000);
-    }
-    const routes=useRouter();
-    const sendtoending= () =>{
-        setTimeout(() => {
-        routes.push('/theend');
-        }, 1000);
-    }
-    return(
-        <div className={styles.container}>
-        {level!==4&&
-        <div className={styles.normalboss}>
-            <div className={styles.bosstitle}>{combatstat===0?`You Killed ${bossname}`:`You Died To ${bossname}`}
-            <p className={styles.description}>
-            {combatstat===0?goodTexts[level]:badTexts[level]}
-            </p>   
-            </div>
-            <button className={styles.btn} onClick={Handler}>Explore</button></div>}
-        
-        {level===4&&
-        <div className={styles.finalboss}>
-            <div className={styles.bosstitle}>{combatstat===0?`You Killed  ${bossname}`:`You Died To ${bossname}`}
-            <p className={styles.description}>
-            {combatstat===0?goodTexts[level]:badTexts[level]}
-            </p>   
-            </div>
-            <button className={styles.btn} onClick={sendtoending}>Bonfire</button>
-            </div>}</div>)}
+interface Endingprops {
+  level: number;
+  beginnew: () => void;
+  finish: () => void;
+  combatstat: number;
+}
+
+const WON = [
+  "The oath is broken at last. The gate stands open.",
+  "The moon has one voice fewer.",
+  "The siege is finally over.",
+  "His cup lies empty on the stones.",
+  "The souls are free. One knight is left standing.",
+];
+
+export default function Ending({
+  level,
+  beginnew,
+  finish,
+  combatstat,
+}: Endingprops) {
+  const won = combatstat === 0;
+  const finalwin = won && level === BOSSES.length - 1;
+  const boss = BOSSES[level];
+
+  return (
+    <div className={`${styles.container} ${won ? styles.won : styles.lost}`}>
+      <h1 className={styles.bosstitle}>
+        {finalwin ? "The Last Knight" : won ? "Enemy Felled" : "You Died"}
+      </h1>
+      <p className={styles.name}>
+        {won ? `You killed ${boss.name}` : `You died to ${boss.name}`}
+      </p>
+      <p className={styles.description}>
+        {won ? WON[level] : "Study the tells. Every blow announces itself."}
+      </p>
+      <button
+        className={styles.btn}
+        onClick={finalwin ? finish : beginnew}
+        autoFocus
+      >
+        {finalwin ? "Return to the realm" : won ? "Onward" : "Rise again"}
+      </button>
+    </div>
+  );
+}

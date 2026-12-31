@@ -8,6 +8,7 @@ import { BOSSES } from "@/app/Types/Boss";
 interface Levelsprops {
   //indicator
   level: number;
+  nextLevel: () => void;
   //pause
   volume: number;
   setVolume: React.Dispatch<React.SetStateAction<number>>;
@@ -21,6 +22,7 @@ interface Levelsprops {
 
 export default function Levels({
   level,
+  nextLevel,
   volume,
   setVolume,
   sound,
@@ -36,9 +38,9 @@ export default function Levels({
   const stepshandler = () => {
     //stepshaandler will go from step to another
     setSteps((prev) => prev + 1);
-    console.log("here please :", steps);
   };
   const beginnew = () => {
+    if (combatstat === 0) nextLevel(); // a loss repeats the same boss
     setSteps(1); //reset the steps
   };
   return (
@@ -47,7 +49,7 @@ export default function Levels({
         <Starting
           begin={stepshandler}
           leave={leave}
-          bossname={BOSSES[level].name}
+          boss={BOSSES[level]}
         />
       )}
       {steps === 2 && (
@@ -59,7 +61,6 @@ export default function Levels({
           setSound={setSound}
           leave={leave}
           P={P}
-          xp={level}
           setCombatStat={setCombatStat}
           stepshandler={stepshandler}
         />
@@ -67,8 +68,8 @@ export default function Levels({
       {steps === 3 && (
         <Ending
           level={level}
-          bossname={BOSSES[level].name}
           beginnew={beginnew}
+          finish={leave}
           combatstat={combatstat}
         />
       )}

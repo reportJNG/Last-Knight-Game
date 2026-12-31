@@ -317,3 +317,52 @@ body {
     padding: 1rem;
   }
 }
+
+/* menu in the shared game palette */
+.mainWrapper {
+  background: radial-gradient(circle at 50% 30%, var(--raised), var(--ink) 75%);
+}
+
+.main {
+  max-height: none;
+  padding-top: 1rem;
+}
+
+.gamename,
+.gamename:hover {
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  background: none;
+  color: var(--gold);
+  text-shadow: 0 0 24px var(--glow), 0 3px 0 var(--blood);
+  animation: none;
+  filter: none;
+}
+
+.gamename::before {
+  content: none;
+}
+
+.bigbuttonevents {
+  max-width: 420px;
+  padding: 0.9rem;
+  font-size: 1.15rem;
+  font-family: var(--serif);
+  letter-spacing: 2px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.bigbuttonevents:hover {
+  background: var(--raised);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.soundbtn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--gold);
+}

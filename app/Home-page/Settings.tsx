@@ -43,20 +43,20 @@ export default function Settings({ close, saved,volume,setVolume }: Settingsprop
                 
                 <div className={styles.section}>
                     <h3 className={styles.sectionTitle}>
-                        {theme === 'light' ? <FiSun /> : <FiMoon />} Theme
+                        {theme === 'ember' ? <FiSun /> : <FiMoon />} Theme
                     </h3>
                     <div className={styles.themeButtons}>
                         <button 
-                            onClick={() => setTheme('light')}
-                            className={`${styles.themeButton} ${theme === 'light' ? styles.selected : ''}`}
+                            onClick={() => setTheme('ember')}
+                            className={`${styles.themeButton} ${theme === 'ember' ? styles.selected : ''}`}
                         >
-                            Light
+                            Ember
                         </button>
                         <button 
-                            onClick={() => setTheme('dark')}
-                            className={`${styles.themeButton} ${theme === 'dark' ? styles.selected : ''}`}
+                            onClick={() => setTheme('frost')}
+                            className={`${styles.themeButton} ${theme === 'frost' ? styles.selected : ''}`}
                         >
-                            Dark
+                            Frost
                         </button>
                     </div>
                 </div>

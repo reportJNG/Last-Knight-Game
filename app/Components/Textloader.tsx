@@ -15,7 +15,7 @@ export default function Textloader({ text,endedtext,clicked }: TextloaderProps) 
   
   useEffect(() => {
     if (position < text.length) {
-      audio.current?.play();
+      audio.current?.play().catch(() => {});
       const timer = setTimeout(() => {
         setPosition(prev => prev + 1);
         
@@ -28,11 +28,12 @@ export default function Textloader({ text,endedtext,clicked }: TextloaderProps) 
       return () => clearTimeout(timer);
     } else {
       // Stop audio when typing is complete
-      setTimeout(() => {
+      const wait = setTimeout(() => {
         audio.current?.pause();
         setIsComplete(true);
         endedtext();
-      }, 28500);
+      }, 6000);
+      return () => clearTimeout(wait); // skipping must not fire this later
     }
   }, [position, text.length]);
   
@@ -70,8 +71,6 @@ export default function Textloader({ text,endedtext,clicked }: TextloaderProps) 
 
   const skippedtext=()=>{//here player chooose to skip text
       clicked();
-      setPosition(0);
-      setIsComplete(false);
       endedtext();
   }
   return (

@@ -15,6 +15,20 @@ export default function Howtoplay({ close }: Howtoplayprops) {
         
         <div className={styles.textholder}>
           <div className={styles.scrollHint} />
+          <h2>How to fight</h2>
+          <p>
+            Your enemy shows its next move before it lands. Answer it.
+          </p>
+          <ul>
+            <li><strong>Sweep (gold):</strong> Parry (3) to stagger. Dodge (2) takes half.</li>
+            <li><strong>Slam (red):</strong> Dodge (2). It cannot be parried.</li>
+            <li><strong>Opening (green):</strong> Attack (1) for double damage.</li>
+          </ul>
+          <p>
+            Every move costs stamina, and attacking into a blow is punished. You carry
+            two potions (4) per fight, and drinking one uses your turn. Esc pauses.
+          </p>
+          <h2>The tale</h2>
           <p>
             THE LAST KEEPER — A KINGDOM CHOSEN BY STEEL<br/><br/>
             
@@ -59,10 +73,6 @@ export default function Howtoplay({ close }: Howtoplayprops) {
             THE FINAL KNIGHT<br/><br/>
             
             Edrasils law is blunt: only one name will be remembered. The rest fade into silence. To survive is to inherit the weight of memory itself. The last knight does not merely win — they become the meaning others will argue over long after the blade is sheathed.<br/><br/>
-            
-            LEGAL NOTICE, LICENSE, AND DISCLAIMER<br/><br/>
-            
-            PLEASE READ THIS LICENSE AGREEMENT CAREFULLY. BY ACCESSING OR PLAYING THIS GAME, YOU AGREE TO BE BOUND BY ITS TERMS. THE GAME IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND. ALL CHARACTERS, EVENTS, AND LOCATIONS ARE FICTIONAL. ANY RESEMBLANCE TO REAL PERSONS OR EVENTS IS PURELY COINCIDENTAL. THE PUBLISHER ASSUMES NO LIABILITY FOR DATA LOSS, SERVICE INTERRUPTION, OR DAMAGES ARISING FROM USE OF THE GAME. CONTENT MAY INCLUDE VIOLENCE AND MATURE THEMES. PLAYER DISCRETION IS ADVISED. ALL RIGHTS RESERVED. © [STUDIO NAME].<br/><br/>
             
             Scroll if you wish. The kingdom will still be waiting.
           </p>

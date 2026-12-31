@@ -1,17 +1,31 @@
-:root[data-theme="light"] {
-  --bg: #ffffff;
-  --bg-surface: #f7f7f8;
-  --text: #000000;
-  --text-muted: #6b7280;
-  --border: #e5e7eb;
+/* One palette for the whole game. Screens use these, not their own colours. */
+:root {
+  --ink: #0b0908;
+  --panel: #15110e;
+  --raised: #1f1914;
+  --line: #4a3b22;
+  --gold: #d4af37;
+  --gold-soft: #c9a66b;
+  --text: #ece3d0;
+  --muted: #a1937a;
+  --blood: #a4161a;
+  --blood-bright: #e5383b;
+  --stamina: #4f9d69;
+  --open: #7bd88f;
+  --glow: rgba(212, 175, 55, 0.35);
+  --serif: "Cinzel", "Trajan Pro", Georgia, serif;
 }
 
-:root[data-theme="dark"] {
-  --bg: #0a0a0a;
-  --bg-surface: #141414;
-  --text: #ededed;
-  --text-muted: #9ca3af;
-  --border: #262626;
+:root[data-theme="frost"] {
+  --ink: #080b10;
+  --panel: #0f141c;
+  --raised: #161e2a;
+  --line: #2c3e55;
+  --gold: #8ec5ff;
+  --gold-soft: #9fb8d6;
+  --text: #e4edf8;
+  --muted: #8a9bb3;
+  --glow: rgba(142, 197, 255, 0.35);
 }
 
 * {
@@ -25,8 +39,24 @@ body {
 }
 
 body {
-  background-color: var(--bg);
+  background: var(--ink);
   color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

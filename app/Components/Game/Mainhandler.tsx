@@ -1,31 +1,84 @@
-import { BOSSES } from "@/app/Types/Boss";
+import { useEffect, useEffectEvent, useState } from "react";
+import Image from "next/image";
+import { FlaskConical, Shield, Swords, Wind } from "lucide-react";
 import styles from "./Mainhandler.module.css";
-import Title from "../Title";
 import Pause from "../Pause";
-import { useState } from "react";
-import Playerstats from "../Playerstats";
-import Actions from "../Actions";
-import { Player } from "@/app/Types/Player";
-import { Bossurls } from "@/app/Types/Boss";
-import Backpack from "../Backpack";
-import Console from "../Console";
+import { BOSSES } from "@/app/Types/Boss";
+import type { Player } from "@/app/Types/Player";
+import { heroAt } from "@/app/Game/hero";
+import {
+  COST,
+  MAX_STAMINA,
+  healAmount,
+  intent,
+  resolve,
+  startFight,
+  status,
+  type Action,
+  type Move,
+} from "@/app/Game/combat";
 
 interface Mainhandlerprops {
-  //indicator
   level: number;
-  //pause
   volume: number;
   setVolume: React.Dispatch<React.SetStateAction<number>>;
   sound: boolean;
   setSound: React.Dispatch<React.SetStateAction<boolean>>;
   leave: () => void;
-  //fight stats boss and player
   P: Player;
-  //controll the xp leveling up each level u increase the level max is 10 same value will goes for the stats
-  xp: number;
-  //indicator of fight is ended with 0 or 1  0===win || 1===lose
-  setCombatStat: React.Dispatch<React.SetStateAction<number>>; // we will always push here 2 for indicator of the fight isnt started aleardy
+  //indicator of how the fight ended: 0===win || 1===lose
+  setCombatStat: React.Dispatch<React.SetStateAction<number>>;
   stepshandler: () => void;
+}
+
+const ACTIONS = [
+  { id: "attack", label: "Attack", key: "1", icon: Swords },
+  { id: "dodge", label: "Dodge", key: "2", icon: Wind },
+  { id: "parry", label: "Parry", key: "3", icon: Shield },
+] as const;
+
+const MOVE_NAME: Record<Move, string> = {
+  sweep: "Sweep",
+  slam: "Slam",
+  open: "Opening",
+};
+
+const ADVICE: Record<Move, string> = {
+  sweep: "Parry it to stagger the enemy",
+  slam: "Cannot be parried. Dodge",
+  open: "Strike now for double damage",
+};
+
+function Bar({
+  label,
+  value,
+  max,
+  tone,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  tone: "health" | "stamina";
+}) {
+  return (
+    <div className={styles.barRow}>
+      <span className={styles.barLabel}>{label}</span>
+      <div
+        className={styles.bar}
+        role="meter"
+        aria-label={label}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={max}
+      >
+        <div
+          className={`${styles.fill} ${styles[tone]}`}
+          style={{ width: `${(value / max) * 100}%` }}
+        />
+      </div>
+      <span className={styles.barValue}>{value}</span>
+    </div>
+  );
 }
 
 export default function Mainhandler({
@@ -36,409 +89,143 @@ export default function Mainhandler({
   setSound,
   leave,
   P,
-  xp,
   setCombatStat,
   stepshandler,
 }: Mainhandlerprops) {
-  // Put player and boss in changable value
-  const updatedplayerxp = {
-    ...P,
-    stats: {
-      ...P.stats,
-      level: P.stats.level + xp,
-      attack: P.stats.attack + xp,
-      speed: P.stats.speed + xp,
-    },
+  const boss = BOSSES[level];
+  const hero = heroAt(P, level);
+  const [fight, setFight] = useState(() => startFight(hero, boss));
+  const [paused, setPaused] = useState(false);
+
+  const result = status(fight);
+  const move = intent(fight, boss);
+  const canHeal = fight.potions > 0 && fight.hp < hero.maxHp;
+
+  const act = (choice: Action | "heal") => {
+    if (paused) return;
+    setFight((prev) => resolve(prev, hero, boss, choice));
   };
 
-  const [Player, setPlayer] = useState<Player>(updatedplayerxp);
-  const [Boss, setBoss] = useState<Player>(BOSSES[level]);
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.repeat) return;
+    const action = ACTIONS.find((a) => a.key === event.key);
+    if (action) act(action.id);
+    if (event.key === "4") act("heal");
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  //title variables
-  const [fightindicator, setFightinficator] = useState<boolean>(false);
-  const [testwinner, setTesetwinner] = useState<string>("");
-
-  //actions logic + variables
-  const combatText = {
-    turn: {
-      Player: "Your turn.",
-      Boss: "The enemy moves.",
-    },
-    player: {
-      attack: "You strike.",
-      dodge: "You evade the attack.",
-      parry: "Perfect deflection.",
-      dogefails: "You falter. The boss's strike lands.",
-      parryfails: "Your timing fails. You are struck.",
-    },
-    enemy: {
-      attack: "The enemy strikes.",
-      dodge: "The enemy evades.",
-      parry: "Your attack is deflected.",
-      dogefails: "The boss falters. Your strike connects.",
-      parryfails: "The boss fails to parry. Your attack hits.",
-    },
-  };
-
-  //adddint usestate = random eatime it lunch easy
-  const geusschance = (geuss: number) => {
-    return (Math.random() * 11) / geuss;
-  };
-  const updatedconsoletexting = (
-    tester: boolean,
-    action: 1 | 2 | 3 | 4 | 5,
-  ) => {
-    //here is the updatedconsoletexting()
-    let tt = "";
-    if (tester) {
-      consoleupdater(combatText.turn.Player);
-      switch (action) {
-        case 1:
-          tt = combatText.player.parry;
-          break;
-        case 2:
-          tt = combatText.player.dodge;
-          break;
-        case 3:
-          tt = combatText.player.parry;
-          break;
-        case 4:
-          tt = combatText.player.dogefails;
-          break;
-        case 5:
-          tt = combatText.player.parryfails;
-      }
-    } else {
-      consoleupdater(combatText.turn.Boss);
-      switch (action) {
-        case 1:
-          tt = combatText.enemy.parry;
-          break;
-        case 2:
-          tt = combatText.enemy.dodge;
-          break;
-        case 3:
-          tt = combatText.enemy.parry;
-          break;
-        case 4:
-          tt = combatText.player.dogefails;
-          break;
-        case 5:
-          tt = combatText.player.parryfails;
-      }
-    }
-    const time = setTimeout(() => {
-      consoleupdater(tt);
-    }, 1500);
+  // leave the result on screen, then move to the ending
+  const finish = useEffectEvent(() => {
+    setCombatStat(result === "win" ? 0 : 1);
+    stepshandler();
+  });
+  useEffect(() => {
+    if (result === "fighting") return;
+    const time = setTimeout(() => finish(), 2600);
     return () => clearTimeout(time);
-  };
-
-  const [turn, setTurn] = useState<boolean>(true); //always player hit first
-
-  //evrey actions might prevent a win or lose
-  const gamestatehandler = (text: string, state: string, end: boolean) => {
-    setTesetwinner(state);
-    setFightinficator(end);
-    consoleupdater(text);
-    const time = setTimeout(() => {
-      if (end === true) {
-        if (state === "win") {
-          setCombatStat(0);
-          stepshandler();
-        } else {
-          setCombatStat(1);
-          stepshandler();
-        }
-      }
-      consoleupdater("");
-    }, 8000);
-    return () => clearTimeout(time); //here means fight is ended  so will only update the combat stat so we know that the fight is ended
-  };
-
-  const attack = () => {
-    //here i need handle health not go under 0 + if he test if he is 0 then boss died and same for player
-    if (turn) {
-      setBoss((prev) => {
-        const newHealth = Math.max(0, prev.stats.health - Player.stats.attack);
-
-        if (newHealth === 0) {
-          //here player might win
-          gamestatehandler(`${P.name} Win`, "win", true);
-        } else {
-          updatedconsoletexting(turn, 1);
-        }
-        return {
-          ...prev,
-          stats: {
-            ...prev.stats,
-            health: newHealth,
-          },
-        };
-      });
-    } else {
-      setPlayer((prev) => {
-        const newHealth = Math.max(0, prev.stats.health - Boss.stats.attack);
-
-        if (newHealth === 0) {
-          //here boss might win
-          gamestatehandler(`${P.name} Died`, "lose", true);
-        } else {
-          updatedconsoletexting(turn, 1);
-        }
-        return {
-          ...prev,
-          stats: {
-            ...prev.stats,
-            health: newHealth,
-          },
-        };
-      });
-    }
-  };
-
-  const doge = () => {
-    //doge logic is 60% ={if(yes){+30hp}if(no){-10 hp}} /// here we test health not go upper then max health and not below 0
-    const chance = geusschance(0.6);
-    if (turn) {
-      if (chance) {
-        //success doge player
-        updatedconsoletexting(turn, 2);
-        setPlayer((prev) => {
-          const newHealth = Math.min(P.stats.health, prev.stats.health + 30);
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //failed doge player
-
-        setPlayer((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 10);
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 4);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    } else {
-      if (chance) {
-        //seccess doge boss
-        updatedconsoletexting(turn, 2);
-        setBoss((prev) => {
-          const newHealth = Math.min(
-            BOSSES[level].stats.health,
-            prev.stats.health + 30,
-          );
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //failed doge boss
-
-        setBoss((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 10);
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          } else {
-            updatedconsoletexting(turn, 4);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    }
-  };
-
-  const parry = () => {
-    //parry logic :{chance 50% always if (yes){attack+=20} else{health-=40}} //here only try to test if health doesnt go below 0
-    const chance = geusschance(0.5);
-    if (turn) {
-      //here start the chance calc
-      if (chance) {
-        //parry worked then here player hit strike+20
-        setBoss((prev) => {
-          const newHealth = Math.max(
-            0,
-            prev.stats.health - (Player.stats.attack + 20),
-          );
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          }
-          updatedconsoletexting(turn, 3);
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //parry failed then boss hit player 40
-        setPlayer((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 40);
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 5);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    } else {
-      if (chance) {
-        //boss was able to parry attack +20
-
-        setPlayer((prev) => {
-          const newHealth = Math.max(
-            0,
-            prev.stats.health - (Boss.stats.attack + 20),
-          );
-
-          if (newHealth === 0) {
-            //here boss might win
-            gamestatehandler(`${P.name} Died`, "lose", true);
-          } else {
-            updatedconsoletexting(turn, 3);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      } else {
-        //boss failed to parry -40 health
-
-        setBoss((prev) => {
-          const newHealth = Math.max(0, prev.stats.health - 40);
-
-          if (newHealth === 0) {
-            //here player might win
-            gamestatehandler(`${P.name} Win`, "win", true);
-          } else {
-            updatedconsoletexting(turn, 5);
-          }
-          return {
-            ...prev,
-            stats: {
-              ...prev.stats,
-              health: newHealth,
-            },
-          };
-        });
-      }
-    }
-  };
-
-  //backpacklogic + variables
-  const [quant, setQuant] = useState<number>(2); //each fight will have 2 potion to heal each potion add 50 health bonus
-  const heal = () => {
-    if (Player.stats.health === P.stats.health) return;
-    else {
-      setPlayer((prev) => ({
-        ...prev,
-        stats: {
-          ...prev.stats,
-          health: Math.min(P.stats.health, prev.stats.health + 50),
-        },
-      }));
-    }
-  };
-  //console text logic +vairables;
-  const [consoletxt, setConsoletxt] = useState<string>("");
-  const consoleupdater = (text: string) => {
-    const time = setTimeout(() => {
-      setConsoletxt(text);
-    }, 3000);
-    return () => clearTimeout(time);
-  };
+  }, [result]);
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div className={styles.midscreentop}>
-          <Title
-            text={Boss.name}
-            winornot={testwinner}
-            endedfight={fightindicator}
-          />
-        </div>
-        <div className={styles.righttopscrenn}>
-          <Pause
-            volume={volume}
-            setVolume={setVolume}
-            sound={sound}
-            setSound={setSound}
-            leave={leave}
-          />
-        </div>
-      </div>
+    <div className={styles.arena}>
+      <header className={styles.bossHeader}>
+        <p className={styles.round}>
+          Trial {level + 1} of {BOSSES.length} · {boss.title}
+        </p>
+        <h1 className={styles.bossName}>{boss.name}</h1>
+        <Bar label="Boss" value={fight.bossHp} max={boss.hp} tone="health" />
+      </header>
 
-      <div className={styles.body}>
-        <div className={styles.leftsectionplayer}>
-          <Playerstats Player={Player} picture="/avatar-player.jpg" />
-        </div>
-        <div className={styles.btweensections}>
-          <Actions
-            turn={turn}
-            setTurn={setTurn}
-            Attack={attack}
-            Parry={parry}
-            Dodge={doge}
-          />
-        </div>
-        <div className={styles.rightsectionboss}>
-          <Playerstats Player={Boss} picture={Bossurls[level]} />
-        </div>
-      </div>
+      <Pause
+        volume={volume}
+        setVolume={setVolume}
+        sound={sound}
+        setSound={setSound}
+        leave={leave}
+        onToggle={setPaused}
+      />
 
-      <div className={styles.about}>
-        <div className={styles.leftdown}>
-          <Backpack setQuant={setQuant} quant={quant} heal={heal} />
+      <main className={styles.stage}>
+        <div
+          // a new key replays the hit animation every turn
+          key={fight.turn}
+          className={`${styles.portrait} ${fight.dealt ? styles.struck : ""} ${fight.enraged ? styles.enraged : ""}`}
+        >
+          <Image src={boss.portrait} alt={boss.name} width={220} height={220} />
+          {fight.dealt > 0 && (
+            <span className={styles.damage}>-{fight.dealt}</span>
+          )}
         </div>
-        <div className={styles.rightdown}>
-          <Console text={consoletxt} />
+
+        <div className={`${styles.tell} ${styles[move]}`} aria-live="polite">
+          <strong>{MOVE_NAME[move]}</strong>
+          <span>{boss.tells[move]}</span>
+          {/* the first boss teaches the rules, after that you are on your own */}
+          {level === 0 && <em>{ADVICE[move]}</em>}
         </div>
-      </div>
+      </main>
+
+      <footer className={styles.hud}>
+        <p className={styles.message} aria-live="polite">
+          {fight.message}
+        </p>
+
+        <div
+          key={fight.turn}
+          className={`${styles.player} ${fight.taken ? styles.hurt : ""}`}
+        >
+          <Image src="/avatar-player.jpg" alt="" width={64} height={64} />
+          <div className={styles.playerInfo}>
+            <h2>
+              {P.name} <small>{P.class}</small>
+              {fight.taken > 0 && <b>-{fight.taken}</b>}
+            </h2>
+            <Bar label="Health" value={fight.hp} max={hero.maxHp} tone="health" />
+            <Bar
+              label="Stamina"
+              value={fight.stamina}
+              max={MAX_STAMINA}
+              tone="stamina"
+            />
+          </div>
+        </div>
+
+        <div className={styles.actions}>
+          {ACTIONS.map(({ id, label, key, icon: Icon }) => (
+            <button
+              key={id}
+              aria-label={label}
+              className={styles.action}
+              onClick={() => act(id)}
+              disabled={result !== "fighting" || fight.stamina < COST[id]}
+            >
+              <kbd>{key}</kbd>
+              <Icon />
+              <span>{label}</span>
+              <small>{COST[id]} stamina</small>
+            </button>
+          ))}
+          <button
+            aria-label="Potion"
+            className={styles.action}
+            onClick={() => act("heal")}
+            disabled={result !== "fighting" || !canHeal}
+          >
+            <kbd>4</kbd>
+            <FlaskConical />
+            <span>Potion × {fight.potions}</span>
+            <small>+{healAmount(hero)} health</small>
+          </button>
+        </div>
+      </footer>
+
+      {result !== "fighting" && (
+        <div className={`${styles.verdict} ${styles[result]}`} role="status">
+          {result === "win" ? "Victory Achieved" : "You Died"}
+        </div>
+      )}
     </div>
   );
 }
