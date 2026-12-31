@@ -114,7 +114,7 @@ export default function Main() {
   };
   //new logic level 0 start here all work before work well done ;
   const [ingame, setIngame] = useState<boolean>(false);
-  const [level, setLevel] = useState<number>(0 | 1 | 2 | 4);
+  const [level, setLevel] = useState<number>(0);
 
   return (
     <div className={styles.mainWrapper}>
