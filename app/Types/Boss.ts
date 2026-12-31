@@ -43,4 +43,5 @@ export const BOSSES: Player[] = [
     stats: { level: 10, attack: 60, health: 150, speed: 90 }
   }
 ];
-export const Bossurls:string[]=[]
+// placeholder portrait until each boss has their own art
+export const Bossurls: string[] = BOSSES.map(() => "/boss-sigil.svg");

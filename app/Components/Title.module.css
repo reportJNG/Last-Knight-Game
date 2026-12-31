@@ -1,18 +1,8 @@
 /* Bosshandler.module.css */
 
 .container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 9999;
-    pointer-events: none;
 }
 
 /* Boss Title */
@@ -45,7 +35,9 @@
 
 /* Result Message */
 .resultMessage {
-    position: absolute;
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);

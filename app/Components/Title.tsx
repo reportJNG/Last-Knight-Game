@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import styles from "./Title.css";
+import styles from "./Title.module.css";
 
 interface BosshandlerProps {
   text: string;
@@ -29,7 +29,7 @@ export default function Title({
       // Show result message after fight ends
       const resultTimer = setTimeout(() => {
         setShowResult(true);
-      }, 10000);
+      }, 500);
 
       return () => clearTimeout(resultTimer);
     }
