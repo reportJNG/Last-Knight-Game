@@ -72,3 +72,14 @@ brutal by design, perfectly suited for the web, and deeply satisfying to overcom
 ## License
 
 MIT (@RemaliHamza)
+
+---
+
+## Run it
+
+```
+npm ci
+npm run dev
+```
+
+See [docs/](docs/) for how the game works, the roadmap and the working steps.
