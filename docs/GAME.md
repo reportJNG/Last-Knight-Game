@@ -1,38 +1,41 @@
-# How the game works today
+# How the game works
 
 ## Flow
 
-Menu -> character creation (name, class, gender, gift) -> story text -> for each boss:
-intro (Fight / Leave) -> fight -> result. A win moves to the next boss, a loss repeats
-the same one. Beating the fifth boss returns to the menu.
+Menu -> character creation (name, class, gender, gift) -> story -> for each of five bosses:
+intro (Fight / Leave) -> fight -> result. A win moves on, a loss repeats the same boss.
 
 ## Fight rules
 
-You and the boss take turns. The boss picks one of the three moves at random.
+The boss shows its next move. You answer it. Both happen at once.
 
-| Move   | Result |
-|--------|--------|
-| Attack | Target loses the attacker's attack value |
-| Dodge  | 60%: +30 health. Otherwise -10 health |
-| Parry  | 50%: target loses attack + 20. Otherwise -40 health |
+| Boss shows | Attack (1) | Dodge (2) | Parry (3) |
+|------------|------------|-----------|-----------|
+| Sweep (gold) | half damage dealt, full hit taken | half hit taken | no damage, boss staggers |
+| Slam (red) | half damage dealt, full hit taken | no damage, +10 stamina | full hit taken |
+| Opening (green) | double damage | wasted, +10 stamina | wasted, +10 stamina |
 
-- Health never goes above its starting value or below 0.
-- Two potions per fight, +50 health each. They do not use your turn.
-- Each boss beaten adds +1 level, attack and speed.
-- Speed is shown but does nothing yet.
+- A staggered boss gives an extra Opening.
+- Stamina: attack 30, dodge 20, parry 30. Each turn gives back 15 + speed / 8.
+  It never drops below the price of a dodge.
+- Potions (4): two per fight, 45% of max health. Drinking uses the turn.
+- Below half health a boss is enraged and changes its pattern.
+- Each boss beaten adds +8 attack, +12 health and +1 speed.
+- Patterns are fixed, so a boss can be learned. Only the first fight prints the advice.
+- Esc pauses.
 
 ## Where things live
 
 | What | File |
 |------|------|
+| Fight rules (no React, tested) | `app/Game/combat.ts` |
+| Boss health, damage, patterns, tells | `app/Types/Boss.ts` |
+| Growth per level | `app/Game/hero.ts` |
+| Fight screen | `app/Components/Game/Mainhandler.tsx` |
+| Colours and themes | `app/globals.css` |
 | Menu and screen order | `app/Home-page/Main.tsx` |
-| Character creation, class and gift numbers | `app/Home-page/Getinfoplayer.tsx` |
-| Boss numbers and portraits | `app/Types/Boss.ts` |
-| Fight logic and combat text | `app/Components/Game/Mainhandler.tsx` |
-| Intro, fight and result steps | `app/Components/Alllevels/` |
+| Character creation | `app/Home-page/Getinfoplayer.tsx` |
 | Story text | `app/Types/Sence.ts` |
 
-## The idea (from the README) vs the game
-
-The README describes stamina, timing windows and distinct boss patterns. None of those
-exist yet: fights are turn based and decided by chance. They are on the roadmap.
+Run `npm test` after changing rules or boss numbers. It checks that every class and gift
+can beat every boss by reading the tells, and that mashing attack loses to the last one.

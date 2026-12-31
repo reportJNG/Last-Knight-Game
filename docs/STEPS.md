@@ -22,7 +22,7 @@ npm run dev   # http://localhost:3000
 
 1. Pick one item from [ROADMAP.md](ROADMAP.md).
 2. Change it and play it in the browser.
-3. Check: `npm run build` and `npm run lint` (no errors).
+3. Check: `npm test`, `npm run build` and `npm run lint` (no errors).
 4. Commit: `gitgud save -m "what changed" <files>`
 5. Push: `gitgud push`
 6. Tick the item in the roadmap.

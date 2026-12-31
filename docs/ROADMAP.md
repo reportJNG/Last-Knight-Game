@@ -1,31 +1,19 @@
 # Roadmap
 
-## Bugs
+## Done
 
-- [ ] Music On/Off in the pause menu does not stop or start the music
-- [ ] Pausing a fight does not pause the boss turn
-- [ ] Console error when audio `play()` is interrupted by a screen change
-- [ ] Health bar in character creation is measured against 100, so it overflows
+- [x] Game no longer crashes after the story
+- [x] Fights with tells, stamina, boss patterns and an enraged phase
+- [x] One colour theme (Ember, Frost), new fight screen, art per boss
+- [x] Keyboard controls, pause, music switch, shorter waits
 
-## Balance
+## Next
 
-- [ ] Early bosses die too fast: a Knight has 85 attack (110 with Weapon), Gideon 80 health, Elara 60
-- [ ] Give Speed a job or remove it
-
-## Feel
-
-- [ ] Keyboard controls (the buttons already say R1, R2, L1)
-- [ ] Hit and damage feedback in fights
-- [ ] Shorter waits: loading screens, and the long pause after the story text
-- [ ] "How To Play" should explain the three moves; it still says `[STUDIO NAME]`
-
-## Content
-
-- [ ] Art for each boss (all use `public/boss-sigil.svg` for now)
-- [ ] An ending screen after the last boss
-- [ ] Boss patterns instead of random moves
-- [ ] Stamina and timing for dodge and parry
+- [ ] Sound effects for hit, parry and death
 - [ ] Save progress
+- [ ] Timing window for parry and dodge
+- [ ] Character creation should follow the Frost theme (its colours are hard coded)
+- [ ] Longer ending after the last boss
 
 ## Upkeep
 
