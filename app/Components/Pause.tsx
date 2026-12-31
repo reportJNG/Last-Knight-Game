@@ -1,5 +1,5 @@
 import styles from './Pause.module.css';
-import { FiVolume2, FiVolume1 } from 'react-icons/fi';
+import { FiVolume2 } from 'react-icons/fi';
 import React, { useState } from 'react';
 import Quit from '../Home-page/Quit';
 

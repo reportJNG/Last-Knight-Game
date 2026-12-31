@@ -38,7 +38,6 @@ export default function Levels({
   const stepshandler = () => {
     //stepshaandler will go from step to another
     setSteps((prev) => prev + 1);
-    console.log("here please :", steps);
   };
   const beginnew = () => {
     if (combatstat === 0) nextLevel(); // a loss repeats the same boss

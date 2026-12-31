@@ -125,21 +125,16 @@ export default function GetName({
     setTimeout(() => {
       Created();
     }, 500);
-  }, [name, selectedClass, gender, selectedItem, setPlayer, Created]);
+  }, [name, selectedClass, gender, selectedItem, setPlayer, Created, clicked]);
 
-  // Auto-advance on valid input
-  useEffect(() => {
-    if (currentStep === 1 && name.length >= 3) {
-      const timer = setTimeout(() => {
-        // Small visual feedback before auto-advance
-        const input = document.querySelector(`.${styles.nameInput}`);
-        if (input) {
-          input.classList.add(styles.nameInput);
-        }
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [name, currentStep]);
+  // picked once, so the embers do not jump on every keystroke
+  const [embers] = useState(() =>
+    Array.from({ length: 20 }, () => ({
+      left: `${Math.random() * 100}%`,
+      animationDelay: `${Math.random() * 5}s`,
+      opacity: Math.random() * 0.5 + 0.2,
+    })),
+  );
 
   // Get current stats for preview
   const getCurrentStats = () => {
@@ -592,16 +587,8 @@ export default function GetName({
 
       {/* Add floating embers effect */}
       <div className={styles.floatingEmbers}>
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className={styles.ember}
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              opacity: Math.random() * 0.5 + 0.2,
-            }}
-          ></div>
+        {embers.map((style, i) => (
+          <div key={i} className={styles.ember} style={style}></div>
         ))}
       </div>
     </div>

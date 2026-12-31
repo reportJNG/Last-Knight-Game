@@ -10,17 +10,12 @@ type ThemeContextType = {
 export const ThemeContext = createContext<ThemeContextType | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    // localStorage only exists in the browser
+    if (typeof window === "undefined") return "light";
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  });
 
-  
-  useEffect(() => {
-    const saved = localStorage.getItem("theme") as "light" | "dark" | null;
-    if (saved) {
-      setTheme(saved); 
-    }
-  }, []);
-
-  
   useEffect(() => {
     if (typeof window !== "undefined") {
       localStorage.setItem("theme", theme);
