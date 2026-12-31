@@ -105,6 +105,7 @@ export default function Main() {
   };
   const endedtext = () => {
     setSence1(false);
+    setLevel(0); // a new journey starts at the first boss
     setPlaying(true);
     const time = setTimeout(() => {
       setPlaying(false);
@@ -265,6 +266,7 @@ export default function Main() {
       {ingame && (
         <Levels
           level={level}
+          nextLevel={() => setLevel((prev) => prev + 1)}
           volume={volume}
           setVolume={setVolume}
           sound={Sound}
