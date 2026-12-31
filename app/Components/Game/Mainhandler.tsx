@@ -1,31 +1,84 @@
-import { BOSSES } from "@/app/Types/Boss";
-import styles from "./Mainhandler.module.css";
-import Title from "../Title";
-import Pause from "../Pause";
 import { useEffect, useEffectEvent, useState } from "react";
-import Playerstats from "../Playerstats";
-import Actions from "../Actions";
-import { Player } from "@/app/Types/Player";
-import { Bossurls } from "@/app/Types/Boss";
-import Backpack from "../Backpack";
-import Console from "../Console";
+import Image from "next/image";
+import { FlaskConical, Shield, Swords, Wind } from "lucide-react";
+import styles from "./Mainhandler.module.css";
+import Pause from "../Pause";
+import { BOSSES } from "@/app/Types/Boss";
+import type { Player } from "@/app/Types/Player";
+import { heroAt } from "@/app/Game/hero";
+import {
+  COST,
+  MAX_STAMINA,
+  healAmount,
+  intent,
+  resolve,
+  startFight,
+  status,
+  type Action,
+  type Move,
+} from "@/app/Game/combat";
 
 interface Mainhandlerprops {
-  //indicator
   level: number;
-  //pause
   volume: number;
   setVolume: React.Dispatch<React.SetStateAction<number>>;
   sound: boolean;
   setSound: React.Dispatch<React.SetStateAction<boolean>>;
   leave: () => void;
-  //fight stats boss and player
   P: Player;
-  //controll the xp leveling up each level u increase the level max is 10 same value will goes for the stats
-  xp: number;
-  //indicator of fight is ended with 0 or 1  0===win || 1===lose
-  setCombatStat: React.Dispatch<React.SetStateAction<number>>; // we will always push here 2 for indicator of the fight isnt started aleardy
+  //indicator of how the fight ended: 0===win || 1===lose
+  setCombatStat: React.Dispatch<React.SetStateAction<number>>;
   stepshandler: () => void;
+}
+
+const ACTIONS = [
+  { id: "attack", label: "Attack", key: "1", icon: Swords },
+  { id: "dodge", label: "Dodge", key: "2", icon: Wind },
+  { id: "parry", label: "Parry", key: "3", icon: Shield },
+] as const;
+
+const MOVE_NAME: Record<Move, string> = {
+  sweep: "Sweep",
+  slam: "Slam",
+  open: "Opening",
+};
+
+const ADVICE: Record<Move, string> = {
+  sweep: "Parry it to stagger the enemy",
+  slam: "Cannot be parried. Dodge",
+  open: "Strike now for double damage",
+};
+
+function Bar({
+  label,
+  value,
+  max,
+  tone,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  tone: "health" | "stamina";
+}) {
+  return (
+    <div className={styles.barRow}>
+      <span className={styles.barLabel}>{label}</span>
+      <div
+        className={styles.bar}
+        role="meter"
+        aria-label={label}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={max}
+      >
+        <div
+          className={`${styles.fill} ${styles[tone]}`}
+          style={{ width: `${(value / max) * 100}%` }}
+        />
+      </div>
+      <span className={styles.barValue}>{value}</span>
+    </div>
+  );
 }
 
 export default function Mainhandler({
@@ -36,98 +89,33 @@ export default function Mainhandler({
   setSound,
   leave,
   P,
-  xp,
   setCombatStat,
   stepshandler,
 }: Mainhandlerprops) {
-  // Put player and boss in changable value
-  const updatedplayerxp = {
-    ...P,
-    stats: {
-      ...P.stats,
-      level: P.stats.level + xp,
-      attack: P.stats.attack + xp,
-      speed: P.stats.speed + xp,
-    },
+  const boss = BOSSES[level];
+  const hero = heroAt(P, level);
+  const [fight, setFight] = useState(() => startFight(hero, boss));
+  const [paused, setPaused] = useState(false);
+
+  const result = status(fight);
+  const move = intent(fight, boss);
+  const canHeal = fight.potions > 0 && fight.hp < hero.maxHp;
+
+  const act = (choice: Action | "heal") => {
+    if (paused) return;
+    setFight((prev) => resolve(prev, hero, boss, choice));
   };
 
-  const [Player, setPlayer] = useState<Player>(updatedplayerxp);
-  const [Boss, setBoss] = useState<Player>(BOSSES[level]);
-  const [turn, setTurn] = useState<boolean>(true); //always player hit first
-  const [consoletxt, setConsoletxt] = useState<string>("");
-
-  // the fight result comes straight from the health values
-  const result =
-    Boss.stats.health === 0 ? "win" : Player.stats.health === 0 ? "lose" : "";
-
-  //actions logic + variables
-  const combatText = {
-    player: {
-      attack: "You strike.",
-      dodge: "You evade the attack.",
-      parry: "Perfect deflection.",
-      dodgefails: "You falter. The boss's strike lands.",
-      parryfails: "Your timing fails. You are struck.",
-    },
-    enemy: {
-      attack: "The enemy strikes.",
-      dodge: "The enemy evades.",
-      parry: "Your attack is deflected.",
-      dodgefails: "The boss falters. Your strike connects.",
-      parryfails: "The boss fails to parry. Your attack hits.",
-    },
-  };
-
-  const lucky = (odds: number) => Math.random() < odds;
-
-  // positive amount heals, negative amount damages, always between 0 and max
-  const changeHealth = (target: "player" | "boss", amount: number) => {
-    const set = target === "player" ? setPlayer : setBoss;
-    const max = target === "player" ? P.stats.health : BOSSES[level].stats.health;
-    set((prev) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        health: Math.max(0, Math.min(max, prev.stats.health + amount)),
-      },
-    }));
-  };
-
-  // one move by whoever holds the turn
-  const act = (action: "attack" | "dodge" | "parry") => {
-    const self = turn ? "player" : "boss";
-    const other = turn ? "boss" : "player";
-    const attack = turn ? Player.stats.attack : Boss.stats.attack;
-    const text = turn ? combatText.player : combatText.enemy;
-
-    if (action === "attack") {
-      changeHealth(other, -attack);
-      setConsoletxt(text.attack);
-    } else if (action === "dodge") {
-      //60% : +30 hp, otherwise -10 hp
-      const success = lucky(0.6);
-      changeHealth(self, success ? 30 : -10);
-      setConsoletxt(success ? text.dodge : text.dodgefails);
-    } else {
-      //50% : hit for attack+20, otherwise -40 hp
-      const success = lucky(0.5);
-      if (success) changeHealth(other, -(attack + 20));
-      else changeHealth(self, -40);
-      setConsoletxt(success ? text.parry : text.parryfails);
-    }
-  };
-
-  // the boss answers a moment after the player moves
-  const bossMove = useEffectEvent(() => {
-    const moves = ["attack", "dodge", "parry"] as const;
-    act(moves[Math.floor(Math.random() * moves.length)]);
-    setTurn(true);
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.repeat) return;
+    const action = ACTIONS.find((a) => a.key === event.key);
+    if (action) act(action.id);
+    if (event.key === "4") act("heal");
   });
   useEffect(() => {
-    if (turn || result) return;
-    const time = setTimeout(() => bossMove(), 1800);
-    return () => clearTimeout(time);
-  }, [turn, result]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // leave the result on screen, then move to the ending
   const finish = useEffectEvent(() => {
@@ -135,75 +123,109 @@ export default function Mainhandler({
     stepshandler();
   });
   useEffect(() => {
-    if (!result) return;
-    const time = setTimeout(() => finish(), 4000);
+    if (result === "fighting") return;
+    const time = setTimeout(() => finish(), 2600);
     return () => clearTimeout(time);
   }, [result]);
 
-  //backpacklogic + variables
-  const [quant, setQuant] = useState<number>(2); //each fight will have 2 potion to heal each potion add 50 health bonus
-  const heal = () => changeHealth("player", 50);
-
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div className={styles.midscreentop}>
-          <Title
-            text={Boss.name}
-            winornot={result}
-            endedfight={result !== ""}
-          />
-        </div>
-        <div className={styles.righttopscrenn}>
-          <Pause
-            volume={volume}
-            setVolume={setVolume}
-            sound={sound}
-            setSound={setSound}
-            leave={leave}
-          />
-        </div>
-      </div>
+    <div className={styles.arena}>
+      <header className={styles.bossHeader}>
+        <p className={styles.round}>
+          Trial {level + 1} of {BOSSES.length} · {boss.title}
+        </p>
+        <h1 className={styles.bossName}>{boss.name}</h1>
+        <Bar label="Boss" value={fight.bossHp} max={boss.hp} tone="health" />
+      </header>
 
-      <div className={styles.body}>
-        <div className={styles.leftsectionplayer}>
-          <Playerstats
-            Player={Player}
-            maxHealth={P.stats.health}
-            picture="/avatar-player.jpg"
-          />
-        </div>
-        <div className={styles.btweensections}>
-          <Actions
-            turn={turn && !result}
-            setTurn={setTurn}
-            Attack={() => act("attack")}
-            Parry={() => act("parry")}
-            Dodge={() => act("dodge")}
-          />
-        </div>
-        <div className={styles.rightsectionboss}>
-          <Playerstats
-            Player={Boss}
-            maxHealth={BOSSES[level].stats.health}
-            picture={Bossurls[level]}
-          />
-        </div>
-      </div>
+      <Pause
+        volume={volume}
+        setVolume={setVolume}
+        sound={sound}
+        setSound={setSound}
+        leave={leave}
+        onToggle={setPaused}
+      />
 
-      <div className={styles.about}>
-        <div className={styles.leftdown}>
-          <Backpack
-            setQuant={setQuant}
-            quant={quant}
-            heal={heal}
-            full={Player.stats.health >= P.stats.health}
-          />
+      <main className={styles.stage}>
+        <div
+          // a new key replays the hit animation every turn
+          key={fight.turn}
+          className={`${styles.portrait} ${fight.dealt ? styles.struck : ""} ${fight.enraged ? styles.enraged : ""}`}
+        >
+          <Image src={boss.portrait} alt={boss.name} width={220} height={220} />
+          {fight.dealt > 0 && (
+            <span className={styles.damage}>-{fight.dealt}</span>
+          )}
         </div>
-        <div className={styles.rightdown}>
-          <Console text={consoletxt} />
+
+        <div className={`${styles.tell} ${styles[move]}`} aria-live="polite">
+          <strong>{MOVE_NAME[move]}</strong>
+          <span>{boss.tells[move]}</span>
+          {/* the first boss teaches the rules, after that you are on your own */}
+          {level === 0 && <em>{ADVICE[move]}</em>}
         </div>
-      </div>
+      </main>
+
+      <footer className={styles.hud}>
+        <p className={styles.message} aria-live="polite">
+          {fight.message}
+        </p>
+
+        <div
+          key={fight.turn}
+          className={`${styles.player} ${fight.taken ? styles.hurt : ""}`}
+        >
+          <Image src="/avatar-player.jpg" alt="" width={64} height={64} />
+          <div className={styles.playerInfo}>
+            <h2>
+              {P.name} <small>{P.class}</small>
+              {fight.taken > 0 && <b>-{fight.taken}</b>}
+            </h2>
+            <Bar label="Health" value={fight.hp} max={hero.maxHp} tone="health" />
+            <Bar
+              label="Stamina"
+              value={fight.stamina}
+              max={MAX_STAMINA}
+              tone="stamina"
+            />
+          </div>
+        </div>
+
+        <div className={styles.actions}>
+          {ACTIONS.map(({ id, label, key, icon: Icon }) => (
+            <button
+              key={id}
+              aria-label={label}
+              className={styles.action}
+              onClick={() => act(id)}
+              disabled={result !== "fighting" || fight.stamina < COST[id]}
+            >
+              <kbd>{key}</kbd>
+              <Icon />
+              <span>{label}</span>
+              <small>{COST[id]} stamina</small>
+            </button>
+          ))}
+          <button
+            aria-label="Potion"
+            className={styles.action}
+            onClick={() => act("heal")}
+            disabled={result !== "fighting" || !canHeal}
+          >
+            <kbd>4</kbd>
+            <FlaskConical />
+            <span>Potion × {fight.potions}</span>
+            <small>+{healAmount(hero)} health</small>
+          </button>
+        </div>
+      </footer>
+
+      {result !== "fighting" && (
+        <div className={`${styles.verdict} ${styles[result]}`} role="status">
+          {result === "win" ? "Victory Achieved" : "You Died"}
+        </div>
+      )}
     </div>
   );
 }

@@ -49,7 +49,7 @@ export default function Levels({
         <Starting
           begin={stepshandler}
           leave={leave}
-          bossname={BOSSES[level].name}
+          boss={BOSSES[level]}
         />
       )}
       {steps === 2 && (
@@ -61,7 +61,6 @@ export default function Levels({
           setSound={setSound}
           leave={leave}
           P={P}
-          xp={level}
           setCombatStat={setCombatStat}
           stepshandler={stepshandler}
         />
@@ -69,7 +68,6 @@ export default function Levels({
       {steps === 3 && (
         <Ending
           level={level}
-          bossname={BOSSES[level].name}
           beginnew={beginnew}
           finish={leave}
           combatstat={combatstat}

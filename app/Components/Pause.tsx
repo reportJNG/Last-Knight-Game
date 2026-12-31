@@ -1,6 +1,6 @@
 import styles from './Pause.module.css';
 import { FiVolume2 } from 'react-icons/fi';
-import React, { useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import Quit from '../Home-page/Quit';
 
 interface Pauseprops {
@@ -9,15 +9,27 @@ interface Pauseprops {
   sound: boolean;
   setSound: React.Dispatch<React.SetStateAction<boolean>>;
   leave: () => void;
+  onToggle: (open: boolean) => void;
 }
 
-export default function Pause({ volume, setVolume, sound, setSound, leave }: Pauseprops) {
+export default function Pause({ volume, setVolume, sound, setSound, leave, onToggle }: Pauseprops) {
   const [overlay, setOverlay] = useState<boolean>(false);
   const [confirm, setConfirm] = useState<boolean>(false);
 
   const toggle = () => {
-    setOverlay(prev => !prev);
+    setOverlay(!overlay);
+    onToggle(!overlay);
   };
+
+  const onEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    if (confirm) setConfirm(false);
+    else toggle();
+  });
+  useEffect(() => {
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, []);
 
   return (
     <div className={styles.container}>
